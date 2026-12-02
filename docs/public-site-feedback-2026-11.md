@@ -1,6 +1,6 @@
 # Public site feedback — November 2026
 
-Status: compatible homepage changes implemented on `feat/public-site-clarity`; deferred items below
+Status: compatible homepage changes implemented on `mygobranch`; deferred items below
 need separate decisions. Source: stakeholder document “Umoja Site” (homepage remarks, a proposed
 section outline, and marketplace examples).
 
@@ -47,3 +47,57 @@ fields are listed on the Homepage surface.
 
 The marketplace comparison (Upwork, Fiverr, Contra, Toptal, and others) is research input only and
 does not change the engagement model.
+
+## Integration follow-up on mygobranch
+
+Checked 2026-12-02. The configured development CMS returned no `home` page records in either
+locale, so no published homepage was overwritten. Both locales use the message fallbacks.
+Existing published fields, if created later or present in another environment, take precedence:
+edit the EN and FR drafts in the Homepage editor, preview each, submit for review, and publish
+through the existing permissions. Missing fields retain their fallback copy. No editorial write
+was performed during this check.
+
+The Homepage editor now exposes the existing engagement titles, descriptions, actions and detail
+labels/values; capability headings, cards and action; operating headings and steps; talent eyebrow;
+and selected-work headings, publication status, empty-state copy and action. Alongside the already
+exposed hero, benefits, talent preview and final paths, these cover all rendered homepage body copy.
+Shared header/footer navigation, accessibility labels and the embedded brand logo remain shared
+shell/message assets, not Homepage fields. Section numbers and decorative symbols remain structural.
+SEO title and description retain the editor's existing dedicated controls. Legacy message sections
+not rendered on the homepage are excluded.
+
+The complete surface contains 100 structured fields. The active CMS validator now accepts the
+existing camelCase field keys and up to 200 blocks, allowing a full homepage plus retained body or
+auxiliary blocks. Text sanitization, field bounds, revisions, preview capabilities, review and
+publish authorization are unchanged. Bilingual tests verify every field is editable, rendered,
+and accepted by validation, with fallback for omitted fields.
+
+The date-dependent profile test uses a fixed clock restored after each test; production expiry
+logic is unchanged. The separate [marketplace decision memo](marketplace-model-decision-memo.md)
+contains sourced recommendations only.
+
+### Verification and remaining work
+
+- Focused unit tests: 14 passed across profile safety, CMS field coverage and homepage/editor
+  integration. Full unit run: 198 passed, 11 intentionally skipped.
+- Formatting, lint, type-check and `git diff --check`: passed.
+- Focused homepage Playwright: 27 passed, 50 intentional per-project skips across the configured
+  viewport/orientation matrix. Reviewed 22 EN/FR homepage images, the narrow French stress fixture,
+  and three navigation captures whose translucent backdrop includes the changed hero. Only these
+  26 affected baselines were updated; no unrelated failure baseline was accepted.
+- Production compilation passed as part of the focused Playwright server setup. The final build
+  stage of the aggregate Quality command was not reached.
+- Aggregate browser run stopped after failures: 67 passed, 83 failed, 4 interrupted, 174 skipped,
+  134 not run. The reused local server lacked `DESIGN_SYSTEM_ENABLED=true`, so design-system CMS
+  and workspace fixtures returned 404. Remote fixture failures were not investigated in this
+  homepage scope. This is not a passing full Quality result. Final full-suite/build confirmation
+  remains for PR Quality CI with its configured server and fixtures; no CI pass is claimed.
+- Genuine Chrome zoom: reset to 100%, then five native zoom-in steps; Chrome displayed 200% and
+  the English hero/navigation and service heading reflowed visibly. French navigation reached the
+  correct title/URL but native Chrome capture remained blank, so French 200% visual verification
+  remains pending. Device scale emulation was not substituted for browser zoom.
+- Physical Android/iPhone results and the existing Gate B/C owner, legal/privacy, consent, recovery,
+  email and adverse-network launch checks remain open in the release-readiness record.
+
+These integration edits were prepared for review. No deployment or CMS publication was
+performed. Full Quality and French 200% visual verification remain open.

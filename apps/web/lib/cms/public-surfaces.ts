@@ -109,6 +109,81 @@ export const PUBLIC_CONTENT_SURFACES = [
         ),
       ),
       field("heroVisual.team", "Hero visual: team label", "Visuel du héros : équipe"),
+      ...(
+        [
+          ["engagement", "Services", "Services"],
+          ["capabilities", "Capabilities", "Compétences"],
+          ["operating", "How Umoja works", "Fonctionnement d’Umoja"],
+          ["work", "Selected work", "Réalisations"],
+        ] as const
+      ).flatMap(([key, en, fr]) => [
+        ...(key === "engagement"
+          ? []
+          : [field(`${key}.eyebrow`, `${en} eyebrow`, `${fr} : surtitre`)]),
+        field(`${key}.title`, `${en} title`, `${fr} : titre`, { multiline: true, rows: 2 }),
+        field(`${key}.description`, `${en} description`, `${fr} : description`, {
+          multiline: true,
+          rows: 3,
+        }),
+      ]),
+      ...(["individual", "team"] as const).flatMap((key) => [
+        field(
+          `engagement.${key}.title`,
+          `${key} service title`,
+          `Service ${key === "individual" ? "individuel" : "équipe"} : titre`,
+        ),
+        field(
+          `engagement.${key}.description`,
+          `${key} service description`,
+          `Service ${key === "individual" ? "individuel" : "équipe"} : description`,
+          { multiline: true, rows: 3 },
+        ),
+        field(
+          `engagement.${key}.action`,
+          `${key} service action`,
+          `Service ${key === "individual" ? "individuel" : "équipe"} : action`,
+        ),
+        ...[0, 1, 2].flatMap((index) => [
+          field(
+            `engagement.${key}.details.${index}.label`,
+            `${key} detail ${index + 1} label`,
+            `${key === "individual" ? "Individuel" : "Équipe"} : libellé ${index + 1}`,
+          ),
+          field(
+            `engagement.${key}.details.${index}.value`,
+            `${key} detail ${index + 1} text`,
+            `${key === "individual" ? "Individuel" : "Équipe"} : texte ${index + 1}`,
+            { multiline: true, rows: 3 },
+          ),
+        ]),
+      ]),
+      ...(
+        [
+          ["capabilities", "Capability", "Compétence", 6],
+          ["operating", "Step", "Étape", 3],
+        ] as const
+      ).flatMap(([key, en, fr, count]) =>
+        Array.from({ length: count }, (_, index) => [
+          field(`${key}.${index}.title`, `${en} ${index + 1} title`, `${fr} ${index + 1} : titre`),
+          field(
+            `${key}.${index}.description`,
+            `${en} ${index + 1} description`,
+            `${fr} ${index + 1} : description`,
+            { multiline: true, rows: 3 },
+          ),
+        ]).flat(),
+      ),
+      field("capabilities.action", "Capabilities action", "Action des compétences"),
+      field("talent.eyebrow", "Talent eyebrow", "Surtitre des talents"),
+      field("work.status", "Work publication status", "État de publication des réalisations"),
+      field("work.emptyTitle", "Work empty-state title", "Réalisations : titre de l’état vide"),
+      field(
+        "work.emptyDescription",
+        "Work empty-state description",
+        "Réalisations : description de l’état vide",
+        { multiline: true, rows: 3 },
+      ),
+      field("work.action", "Work action", "Action des réalisations"),
       field("engagement.eyebrow", "Services eyebrow", "Surtitre des services"),
       field("benefits.eyebrow", "Benefits eyebrow", "Surtitre des avantages"),
       field("benefits.title", "Benefits title", "Titre des avantages", {

@@ -1,7 +1,12 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { availabilityState, publicProfileSerializer } from "./service";
 
 describe("profile safety boundaries", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-08-30T00:00:00Z"));
+  });
+  afterEach(() => vi.useRealTimers());
   it("expires availability after thirty days and treats missing values as unknown", () => {
     const now = new Date("2026-08-30T00:00:00Z");
     expect(availabilityState("2026-08-31T00:00:00Z", now)).toBe("fresh");
