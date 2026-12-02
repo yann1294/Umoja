@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { EditorialPage } from "@umoja/validation";
 
-import type { CmsPage } from "./domain";
+import { cmsBlocksSchema, type CmsPage } from "./domain";
 import {
   PUBLIC_CONTENT_SURFACES,
   blockWithoutStructuredFields,
@@ -10,6 +10,7 @@ import {
 } from "./public-surfaces";
 import { caseStudyFromCms, editorialPageFromCms } from "./public-rendering";
 import en from "../../messages/en.json";
+import fr from "../../messages/fr.json";
 
 const basePage = {
   id: "00000000-0000-0000-0000-000000000001",
@@ -60,22 +61,55 @@ describe("public CMS surfaces", () => {
     const homepage = PUBLIC_CONTENT_SURFACES.find((surface) => surface.key === "homepage");
     const keys = homepage?.fields.map((field) => field.key) ?? [];
     expect(new Set(keys).size).toBe(keys.length);
-    expect(keys).toEqual(
-      expect.arrayContaining([
-        "hero.secondaryAction",
-        "heroVisual.brief",
-        "heroVisual.roles.3",
-        "engagement.eyebrow",
-        "benefits.title",
-        "benefits.3.description",
-        "final.buildAction",
-        "final.growAction",
-        "final.learnTitle",
-        "final.learnAction",
-      ]),
-    );
-    expect(en.Home.heroVisual.roles).toHaveLength(4);
-    expect(en.Home.benefits.items).toHaveLength(4);
+    // Include only currently rendered copy; legacy message sections are not Homepage fields.
+    for (const messages of [en, fr]) {
+      const home = messages.Home;
+      const expected: string[] = [];
+      const collect = (value: unknown, prefix: string) => {
+        if (typeof value === "string") expected.push(prefix);
+        else
+          for (const [key, child] of Object.entries(value as object))
+            collect(child, `${prefix}.${key}`);
+      };
+      for (const key of [
+        "eyebrow",
+        "title",
+        "introduction",
+        "primaryAction",
+        "secondaryAction",
+      ] as const)
+        collect(home[key], `hero.${key}`);
+      collect(home.heroVisual, "heroVisual");
+      for (const section of [
+        "engagement",
+        "capabilities",
+        "benefits",
+        "operating",
+        "talent",
+        "work",
+        "final",
+      ] as const) {
+        for (const [key, value] of Object.entries(home[section])) {
+          if (section === "talent" && ["emptyTitle", "emptyDescription"].includes(key)) continue;
+          const normalized = key.replace(
+            /^(individual|team)(Title|Description|Action|Details)$/,
+            (_, kind: string, suffix: string) => `${kind}.${suffix.toLowerCase()}`,
+          );
+          collect(value, key === "items" || key === "steps" ? section : `${section}.${normalized}`);
+        }
+      }
+      expect([...keys].sort()).toEqual(expected.sort());
+      const blocks = keys.map((key) => ({
+        type: "field" as const,
+        key,
+        label: key,
+        value: `Editorial ${messages === en ? "EN" : "FR"} ${key}`,
+      }));
+      expect(cmsBlocksSchema.safeParse(blocks).success).toBe(true);
+      expect(cmsBlocksSchema.safeParse(Array.from({ length: 201 }, () => blocks[0])).success).toBe(
+        false,
+      );
+    }
   });
 
   it("marks governance-sensitive surfaces as draftable but ordinary-publication blocked", () => {
