@@ -46,7 +46,7 @@ export const cmsBlockSchema = z.discriminatedUnion("type", [
     type: z.literal("field"),
     key: z
       .string()
-      .regex(/^[a-z][a-z0-9._-]*$/)
+      .regex(/^[a-z][a-zA-Z0-9._-]*$/)
       .max(128),
     label: safeText(200),
     value: safeText(5000),
@@ -88,7 +88,7 @@ export const cmsBlockSchema = z.discriminatedUnion("type", [
   }),
 ]);
 
-export const cmsBlocksSchema = z.array(cmsBlockSchema).min(1).max(100);
+export const cmsBlocksSchema = z.array(cmsBlockSchema).min(1).max(200);
 export const cmsStateSchema = z.enum(["draft", "review", "published", "archived"]);
 export const cmsLocaleSchema = z.enum(["en", "fr"]);
 export const cmsPageInputSchema = z.object({

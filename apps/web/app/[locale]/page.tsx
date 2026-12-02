@@ -61,14 +61,22 @@ export default async function HomePage({ params }: HomePageProps) {
       ),
       action: field("engagement.individual.action", t("engagement.individualAction")),
       href: `/${locale}/hire#individual`,
-      details: t.raw("engagement.individualDetails") as EngagementDetail[],
+      details: (t.raw("engagement.individualDetails") as EngagementDetail[]).map(
+        (detail, index) => ({
+          label: field(`engagement.individual.details.${index}.label`, detail.label),
+          value: field(`engagement.individual.details.${index}.value`, detail.value),
+        }),
+      ),
     },
     {
       title: field("engagement.team.title", t("engagement.teamTitle")),
       description: field("engagement.team.description", t("engagement.teamDescription")),
       action: field("engagement.team.action", t("engagement.teamAction")),
       href: `/${locale}/hire#team`,
-      details: t.raw("engagement.teamDetails") as EngagementDetail[],
+      details: (t.raw("engagement.teamDetails") as EngagementDetail[]).map((detail, index) => ({
+        label: field(`engagement.team.details.${index}.label`, detail.label),
+        value: field(`engagement.team.details.${index}.value`, detail.value),
+      })),
     },
   ] as const;
 
